@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Recoil Forge — Lag-Proof 3-Tier Impact Studio</title>
+<meta name="description" content="Recoil Forge — 3-tier recoil animation baker for Unity and Godot. Free. Windows .exe on GitHub Releases." />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Recoil Forge — Lag-Proof 3-Tier Impact Studio" />
+<meta property="og:description" content="One setup, auto-morphed Light / Heavy / Crit recoil. Unity .anim + Godot .tres." />
+<meta property="og:url" content="https://arcana-sys.github.io/recoil-forge/" />
+<meta property="og:image" content="https://arcana-sys.github.io/recoil-forge/preview.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #131822;
+    --panel-2: #1a2130;
+    --border: #263044;
+    --text: #e6edf7;
+    --muted: #8b9bb4;
+    --accent: #38bdf8;
+    --accent-2: #22d3ee;
+    --danger: #f43f5e;
+    --warn: #f59e0b;
+    --ok: #10b981;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 28px 20px 56px; }
+
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 32px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #06101a; font-weight: 800; font-size: 12px; padding: 4px 8px; border-radius: 6px;
+  }
+  .brand strong { font-size: 16px; letter-spacing: -0.2px; }
+  .nav-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .btn, .lang-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 700;
+    text-decoration: none; cursor: pointer; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); transition: all 0.15s ease;
+  }
+  .btn:hover, .lang-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .btn.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border: none; color: #05101a;
+  }
+  .btn.active { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); color: var(--accent); }
+  .btn.warn.active { background: rgba(245, 158, 11, 0.22); border-color: var(--warn); color: #fcd34d; }
+
+  .hero {
+    display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; align-items: center;
+    margin-bottom: 36px;
+  }
+  @media (max-width: 840px) { .hero { grid-template-columns: 1fr; } }
+  .hero h1 { font-size: 32px; line-height: 1.2; letter-spacing: -0.6px; margin-bottom: 12px; }
+  .hero p { color: var(--muted); font-size: 15px; margin-bottom: 20px; }
+  .cta-row { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    margin-bottom: 12px; font-size: 13px; font-weight: 700;
+  }
+  .tag {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: rgba(16, 185, 129, 0.15); color: var(--ok); font-weight: 700;
+  }
+  .tag.bad { background: rgba(244, 63, 94, 0.18); color: #fda4af; }
+
+  canvas {
+    width: 100%; height: 190px; display: block; background: #090c12;
+    border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px;
+  }
+  .tier-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tier-row .btn { flex: 1; min-width: 84px; padding: 8px 10px; font-size: 12px; }
+
+  .grid-3 {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px;
+  }
+  @media (max-width: 780px) { .grid-3 { grid-template-columns: 1fr; } }
+  .metric-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .metric-big { font-size: 20px; font-weight: 800; color: var(--accent-2); }
+  .metric-sub { font-size: 12px; color: var(--muted); }
+
+  .grid-2 {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 28px;
+  }
+  @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } }
+  .grid-2 h2, .section-title { font-size: 16px; margin-bottom: 10px; }
+  .grid-2 ul { padding-left: 18px; color: var(--muted); font-size: 13px; }
+  .grid-2 li { margin-bottom: 6px; }
+  code.inline {
+    background: var(--panel-2); border: 1px solid var(--border); padding: 2px 6px;
+    border-radius: 6px; font-size: 12px; color: var(--accent-2);
+  }
+  pre {
+    background: #090c12; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; font-size: 12px; color: #cbd5e1; overflow-x: auto; margin-top: 8px;
+  }
+
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: var(--ok); color: #05160e;
+    font-weight: 800; font-size: 13px; padding: 10px 16px; border-radius: 8px;
+    opacity: 0; transform: translateY(10px); transition: all 0.2s ease; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="brand-badge">RECOIL FORGE</span>
+      <strong id="tBrand">3-Tier Impact Studio</strong>
+    </div>
+    <div class="nav-actions">
+      <a class="btn" href="https://github.com/arcana-sys/recoil-forge#readme" target="_blank" rel="noopener" id="tReadme">README &amp; SHA-256</a>
+      <a class="btn primary" href="https://github.com/arcana-sys/recoil-forge/releases/latest" target="_blank" rel="noopener" id="tRelease">GitHub Releases (.exe)</a>
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1 id="tHeroTitle">세팅 1번으로 약타·강타·크리티컬 질감 자동 변이</h1>
+      <p id="tHeroDesc">
+        게임·UI 개발자를 위한 프레임 독립 타격 반동 유틸리티입니다.
+        12키 스마트 압축으로 Unity <code class="inline">.anim</code>과 Godot 4 <code class="inline">.tres</code> 세트를 즉시 출력하며,
+        브라우저 랜딩에는 내부 연산·파라미터 코드를 일절 포함하지 않습니다.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/arcana-sys/recoil-forge/releases/latest" target="_blank" rel="noopener" id="tCtaExe">Windows .exe 다운로드</a>
+        <button class="btn" onclick="copySampleCss()" id="tCtaCss">샘플 CSS linear() 복사</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span id="tPreviewTitle">구워진 곡선 미리보기 (비연산 데모)</span>
+        <span class="tag" id="tPreviewTag">60fps 기준 · 12키</span>
+      </div>
+      <canvas id="previewCanvas" width="480" height="190"></canvas>
+      <div class="tier-row">
+        <button class="btn active" id="btnLight" onclick="selectTier('light')">약타 (7f)</button>
+        <button class="btn" id="btnHeavy" onclick="selectTier('heavy')">강타 (11f)</button>
+        <button class="btn" id="btnCrit" onclick="selectTier('crit')">크리티컬 (16f)</button>
+        <button class="btn warn" id="btnLag" onclick="toggleLag()">3fps 비교: OFF</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid-3">
+    <div class="card">
+      <div class="metric-title" id="tM1Title">약타 (Light · 60fps 기준)</div>
+      <div class="metric-big">~120ms (7f)</div>
+      <div class="metric-sub" id="tM1Sub">되튐 ~71% · 12키 압축</div>
+    </div>
+    <div class="card">
+      <div class="metric-title" id="tM2Title">강타 (Heavy · 60fps 기준)</div>
+      <div class="metric-big">~180ms (11f)</div>
+      <div class="metric-sub" id="tM2Sub">되튐 ~56% · 12키 압축</div>
+    </div>
+    <div class="card">
+      <div class="metric-title" id="tM3Title">크리티컬 (Crit · 60fps 기준)</div>
+      <div class="metric-big">~260ms (16f)</div>
+      <div class="metric-sub" id="tM3Sub">되튐 ~52% · 12키 압축</div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h2 id="tDistTitle">배포 및 신뢰 검증</h2>
+      <ul>
+        <li id="tDist1"><strong>GitHub Releases:</strong> <code class="inline">RecoilForge_v1.exe</code> + <code class="inline">SHA256SUMS.txt</code> 동시 제공</li>
+        <li id="tDist2"><strong>SmartScreen 안내:</strong> 서명 없는 인디 빌드 실행 시 <em>추가 정보 → 실행</em> 선택</li>
+        <li id="tDist3"><strong>출력 포맷:</strong> Unity <code class="inline">.anim</code>, Godot 4 <code class="inline">.tres</code>, <code class="inline">JSON</code>, <code class="inline">CSV</code>, <code class="inline">CSS linear()</code></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2 id="tVerifyTitle">SHA-256 체크섬 확인</h2>
+      <pre>Get-FileHash .\RecoilForge_v1.exe -Algorithm SHA256
+Get-Content .\SHA256SUMS.txt</pre>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const COPY = {
+  ko: {
+    brand: "3-Tier Impact Studio",
+    readme: "README & SHA-256",
+    release: "GitHub Releases (.exe)",
+    langBtn: "EN",
+    heroTitle: "세팅 1번으로 약타·강타·크리티컬 질감 자동 변이",
+    heroDesc: "게임·UI 개발자를 위한 프레임 독립 타격 반동 유틸리티입니다. 12키 스마트 압축으로 Unity .anim과 Godot 4 .tres 세트를 즉시 출력하며, 브라우저 랜딩에는 내부 연산·파라미터 코드를 일절 포함하지 않습니다.",
+    ctaExe: "Windows .exe 다운로드",
+    ctaCss: "샘플 CSS linear() 복사",
+    previewTitle: "구워진 곡선 미리보기 (비연산 데모)",
+    previewTagSafe: "60fps 기준 · 12키",
+    previewTagLag: "3fps 렉 비교 (예시)",
+    btnLight: "약타 (7f)",
+    btnHeavy: "강타 (11f)",
+    btnCrit: "크리티컬 (16f)",
+    lagOff: "3fps 비교: OFF",
+    lagOn: "3fps 비교: ON",
+    m1Title: "약타 (Light · 60fps 기준)",
+    m2Title: "강타 (Heavy · 60fps 기준)",
+    m3Title: "크리티컬 (Crit · 60fps 기준)",
+    mSub: (reb) => `되튐 ~${reb}% · 12키 압축`,
+    distTitle: "배포 및 신뢰 검증",
+    dist1: "GitHub Releases: RecoilForge_v1.exe + SHA256SUMS.txt 동시 제공",
+    dist2: "SmartScreen 안내: 서명 없는 인디 빌드 실행 시 추가 정보 → 실행 선택",
+    dist3: "출력 포맷: Unity .anim, Godot 4 .tres, JSON, CSV, CSS linear()",
+    verifyTitle: "SHA-256 체크섬 확인",
+    toastCopied: "샘플 CSS linear()을 복사했습니다.",
+  },
+  en: {
+    brand: "3-Tier Impact Studio",
+    readme: "README & SHA-256",
+    release: "GitHub Releases (.exe)",
+    langBtn: "KO",
+    heroTitle: "One Setup, Auto-Morphed Light / Heavy / Crit Feel",
+    heroDesc: "A frame-independent impact utility for game and UI developers. Exports 12-key compressed Unity .anim and Godot 4 .tres bundles. This landing page contains zero solver math or internal parameters.",
+    ctaExe: "Download Windows .exe",
+    ctaCss: "Copy Sample CSS linear()",
+    previewTitle: "Baked Curve Preview (Non-Solver Demo)",
+    previewTagSafe: "60fps ref · 12 keys",
+    previewTagLag: "3fps Lag Compare (Demo)",
+    btnLight: "Light (7f)",
+    btnHeavy: "Heavy (11f)",
+    btnCrit: "Crit (16f)",
+    lagOff: "3fps Compare: OFF",
+    lagOn: "3fps Compare: ON",
+    m1Title: "Light Hit (60fps ref)",
+    m2Title: "Heavy Hit (60fps ref)",
+    m3Title: "Critical Hit (60fps ref)",
+    mSub: (reb) => `~${reb}% rebound · 12-key baked`,
+    distTitle: "Distribution & Trust",
+    dist1: "GitHub Releases: RecoilForge_v1.exe + SHA256SUMS.txt",
+    dist2: "SmartScreen: on unsigned indie builds, click More info → Run anyway",
+    dist3: "Formats: Unity .anim, Godot 4 .tres, JSON, CSV, CSS linear()",
+    verifyTitle: "Verify SHA-256 Checksum",
+    toastCopied: "Copied sample CSS linear().",
+  }
+};
+
+// Static display-only curve shapes (no ODE solver, no physics parameters)
+const DEMO_CURVES = {
+  light: [0, 0.72, 1, 0.88, 0.42, -0.45, -0.71, -0.35, 0.25, 0.14, 0.03, 0],
+  heavy: [0, 0.56, 0.92, 1, 0.94, 0.62, -0.18, -0.56, -0.32, 0.18, 0.05, 0],
+  crit:  [0, 0.44, 0.84, 0.99, 1, 0.95, 0.68, 0.12, -0.52, -0.28, 0.12, 0],
+};
+const SAMPLE_CSS = "linear(0 0%, 0.44 3.5%, 0.84 8%, 1 18%, 0.68 36%, -0.52 59%, 0.12 85%, 0 100%)";
+
+let lang = (() => {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q === "en" || q === "ko") return q;
+  const s = localStorage.getItem("rf_landing_lang");
+  if (s === "en" || s === "ko") return s;
+  return (navigator.language || "").toLowerCase().startsWith("ko") ? "ko" : "en";
+})();
+let tier = "crit";
+let lagDemo = false;
+
+function applyCopy() {
+  const c = COPY[lang];
+  document.documentElement.lang = lang;
+  document.getElementById("tBrand").textContent = c.brand;
+  document.getElementById("tReadme").textContent = c.readme;
+  document.getElementById("tRelease").textContent = c.release;
+  document.getElementById("langBtn").textContent = c.langBtn;
+  document.getElementById("tHeroTitle").textContent = c.heroTitle;
+  document.getElementById("tHeroDesc").textContent = c.heroDesc;
+  document.getElementById("tCtaExe").textContent = c.ctaExe;
+  document.getElementById("tCtaCss").textContent = c.ctaCss;
+  document.getElementById("tPreviewTitle").textContent = c.previewTitle;
+  const tag = document.getElementById("tPreviewTag");
+  tag.textContent = lagDemo ? c.previewTagLag : c.previewTagSafe;
+  tag.className = lagDemo ? "tag bad" : "tag";
+  document.getElementById("btnLight").textContent = c.btnLight;
+  document.getElementById("btnHeavy").textContent = c.btnHeavy;
+  document.getElementById("btnCrit").textContent = c.btnCrit;
+  document.getElementById("btnLag").textContent = lagDemo ? c.lagOn : c.lagOff;
+  document.getElementById("tM1Title").textContent = c.m1Title;
+  document.getElementById("tM2Title").textContent = c.m2Title;
+  document.getElementById("tM3Title").textContent = c.m3Title;
+  document.getElementById("tM1Sub").textContent = c.mSub(71);
+  document.getElementById("tM2Sub").textContent = c.mSub(56);
+  document.getElementById("tM3Sub").textContent = c.mSub(52);
+  document.getElementById("tDistTitle").textContent = c.distTitle;
+  document.getElementById("tDist1").textContent = c.dist1;
+  document.getElementById("tDist2").textContent = c.dist2;
+  document.getElementById("tDist3").textContent = c.dist3;
+  document.getElementById("tVerifyTitle").textContent = c.verifyTitle;
+  drawPreview();
+}
+
+function toggleLang() {
+  lang = lang === "ko" ? "en" : "ko";
+  localStorage.setItem("rf_landing_lang", lang);
+  applyCopy();
+}
+
+function selectTier(nextTier) {
+  tier = nextTier;
+  ["light", "heavy", "crit"].forEach(k => {
+    document.getElementById("btn" + k[0].toUpperCase() + k.slice(1)).classList.toggle("active", k === tier);
+  });
+  drawPreview();
+}
+
+function toggleLag() {
+  lagDemo = !lagDemo;
+  document.getElementById("btnLag").classList.toggle("active", lagDemo);
+  applyCopy();
+}
+
+function drawPreview() {
+  const cvs = document.getElementById("previewCanvas");
+  const ctx = cvs.getContext("2d");
+  const W = cvs.width, H = cvs.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const midY = H * 0.55;
+  ctx.strokeStyle = "rgba(255,255,255,0.10)";
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(16, midY); ctx.lineTo(W - 16, midY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  const pts = DEMO_CURVES[tier];
+  ctx.strokeStyle = "#38bdf8";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  pts.forEach((y, i) => {
+    const x = 16 + (i / (pts.length - 1)) * (W - 32);
+    const py = midY - y * 68;
+    if (i === 0) ctx.moveTo(x, py); else ctx.lineTo(x, py);
+  });
+  ctx.stroke();
+
+  if (lagDemo) {
+    ctx.strokeStyle = "#f43f5e";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(16, midY);
+    ctx.lineTo(W * 0.45, midY - 68);
+    ctx.lineTo(W * 0.55, 14);
+    ctx.lineTo(W * 0.65, H - 14);
+    ctx.stroke();
+  }
+}
+
+async function copySampleCss() {
+  try { await navigator.clipboard.writeText(SAMPLE_CSS); } catch (_) {}
+  const el = document.getElementById("toast");
+  el.textContent = COPY[lang].toastCopied;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 1800);
+}
+
+applyCopy();
+</script>
+</body>
+</html>
